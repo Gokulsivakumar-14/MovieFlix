@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOVIEFLIX</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar__brand">
+        <div class="logo">MOVIEFLIX</div>
+      </div>
+      <nav class="sidebar__nav">
+        <button class="nav-item active" data-category="all">Home</button>
+        <button class="nav-item" data-category="action">Action</button>
+        <button class="nav-item" data-category="comedy">Comedy</button>
+        <button class="nav-item" data-category="crime">Crime</button>
+        <button class="nav-item" data-category="romance">Romance</button>
+        <button class="nav-item" data-category="thriller">Thriller</button>
+        <button class="nav-item" data-category="horror">Horror</button>
+        <button class="nav-item" data-category="oscar">Oscar Won</button>
+        <button class="nav-item" data-category="series">Series</button>
+        <button class="nav-item" data-category="suggest">Suggest</button>
+        <button class="nav-item" data-category="profile">My Profile</button>
+      </nav>
+      <div class="sidebar__footer">
+        <button id="logoutBtn" class="logout-btn">LOGOUT</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section class="auth-screen" id="authScreen">
+        <div class="auth-card auth-card--login" id="loginCard">
+          <h1>Welcome back</h1>
+          <p>Sign in to continue to MOVIEFLIX</p>
+          <form id="loginForm">
+            <label>Name<input type="text" id="loginName" required /></label>
+            <label>Password<input type="password" id="loginPassword" required /></label>
+            <button type="submit" class="primary-btn">LOGIN</button>
+          </form>
+          <p class="switch-text">New here? <span id="switchToRegister">Register now</span></p>
+        </div>
+
+        <div class="auth-card auth-card--register hidden" id="registerCard">
+          <h1>Create your account</h1>
+          <p>Register to enjoy movie recommendations</p>
+          <form id="registerForm">
+            <label>Name<input type="text" id="registerName" required /></label>
+            <label>Age<input type="number" id="registerAge" min="12" required /></label>
+            <label>DOB<input type="date" id="registerDob" required /></label>
+            <label>Gmail<input type="email" id="registerEmail" required /></label>
+            <label>Set Password<input type="password" id="registerPassword" required /></label>
+            <button type="submit" class="primary-btn">REGISTER</button>
+          </form>
+          <p class="switch-text">Already a member? <span id="switchToLogin">Login</span></p>
+        </div>
+        <div class="auth-footer">
+          <p><span class="footer-text">GOKUL S</span> <span class="footer-sep">||</span> <span class="footer-text">CSE
+              B</span> <span class="footer-sep">||</span> <span class="footer-text">2117240020107</span></p>
+        </div>
+      </section>
+
+      <section class="dashboard hidden" id="dashboard">
+        <header class="dashboard__header">
+          <button class="hamburger-menu" id="hamburgerMenu">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <div class="header-titles">
+            <p class="eyebrow">Now streaming</p>
+            <h2 id="dashboardTitle">Top trending movie</h2>
+          </div>
+          <div class="header-actions">
+            <div class="search-bar">
+              <input type="text" id="searchInput" placeholder="Search movies..." autocomplete="off">
+            </div>
+            <div class="dashboard__user" id="userWelcome">Hello, Guest</div>
+          </div>
+        </header>
+
+        <section class="suggest-quiz hidden" id="suggestQuiz">
+          <div class="quiz-step" id="quizStep1">
+            <h2>How are you today?</h2>
+            <div class="quiz-options--emoji">
+              <button class="quiz-btn-emoji" data-val="happy">😀</button>
+              <button class="quiz-btn-emoji" data-val="neutral">😐</button>
+              <button class="quiz-btn-emoji" data-val="sad">😢</button>
+            </div>
+            <div class="quiz-actions" style="justify-content: flex-end;">
+              <button class="primary-btn next-btn" id="nextStep1">Next</button>
+            </div>
+          </div>
+          <div class="quiz-step hidden" id="quizStep2">
+            <h2>What comes closest to your occasion?</h2>
+            <div class="quiz-options--list">
+              <button class="quiz-btn-list" data-val="myself">Just watching a movie by myself</button>
+              <button class="quiz-btn-list" data-val="date">Movie Date</button>
+              <button class="quiz-btn-list" data-val="friends">Movie Night with friends</button>
+              <button class="quiz-btn-list" data-val="couple">Date Night with boyfriend or girlfriend</button>
+              <button class="quiz-btn-list" data-val="family">Watching a movie with family or relatives</button>
+            </div>
+            <div class="quiz-actions">
+              <button class="secondary-btn back-btn" id="backStep2">Back</button>
+              <button class="primary-btn next-btn" id="nextStep2">Next</button>
+            </div>
+          </div>
+          <div class="quiz-step hidden" id="quizStep3">
+            <h2>Please choose any genre you're interested in.</h2>
+            <p style="margin-bottom: 20px; color: #bbbbbb;">(Multiple options allowed)</p>
+            <div class="quiz-options--grid">
+              <button class="quiz-btn-genre" data-val="action">Action</button>
+              <button class="quiz-btn-genre" data-val="comedy">Comedy</button>
+              <button class="quiz-btn-genre" data-val="crime">Crime</button>
+              <button class="quiz-btn-genre" data-val="romance">Romance</button>
+              <button class="quiz-btn-genre" data-val="thriller">Thriller</button>
+              <button class="quiz-btn-genre" data-val="horror">Horror</button>
+            </div>
+            <div class="quiz-actions">
+              <button class="secondary-btn back-btn" id="backStep3">Back</button>
+              <button class="primary-btn next-btn" id="finishQuiz">Suggest</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="profile-section hidden" id="profileSection">
+          <div class="profile-details-card">
+            <h3>User Information</h3>
+            <div class="profile-info-grid">
+              <div><strong>Name:</strong> <span id="profileName"></span></div>
+              <div><strong>Age:</strong> <span id="profileAge"></span></div>
+              <div><strong>DOB:</strong> <span id="profileDob"></span></div>
+              <div><strong>Email:</strong> <span id="profileEmail"></span></div>
+              <div><strong>Password:</strong> <span id="profilePassword"></span></div>
+            </div>
+          </div>
+          <div class="saved-movies-section">
+            <div class="section-title-row">
+              <h3>Saved Movies</h3>
+            </div>
+            <div class="movie-grid" id="savedMovieGrid"></div>
+            <p id="noSavedMoviesMsg" class="hidden" style="color: rgba(255,255,255,0.6);">No movies saved yet.</p>
+          </div>
+          <div class="watch-time-section" style="margin-top: 40px;">
+            <div class="section-title-row">
+              <h3>Watch Time (Last 7 Days)</h3>
+            </div>
+            <div class="chart-container" id="watchTimeChart"></div>
+          </div>
+        </section>
+
+        <section class="top-trend" id="topTrending">
+          <div class="top-trend__content">
+            <div class="top-trend__badge">TRENDING</div>
+            <h3 id="featuredTitle"></h3>
+            <p id="featuredDetails"></p>
+            <div class="movie-actions">
+              <button class="primary-btn" id="watchFeatured">WATCH NOW</button>
+              <button class="secondary-btn" id="saveFeatured">SAVE LATER</button>
+            </div>
+          </div>
+          <div class="top-trend__poster" id="featuredPoster"></div>
+        </section>
+
+        <section class="movie-grid-section">
+          <div class="section-title-row">
+            <h3 id="movieSectionTitle">Recommended Movies</h3>
+          </div>
+          <div class="movie-grid" id="movieGrid"></div>
+        </section>
+        <footer class="dashboard-footer">
+          <p><span class="footer-text">GOKUL S</span> <span class="footer-sep">||</span> <span class="footer-text">CSE
+              B</span> <span class="footer-sep">||</span> <span class="footer-text">2117240020107</span></p>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal hidden" id="movieModal">
+    <div class="modal__dialog">
+      <button class="modal__close" id="closeModal">×</button>
+      <div class="modal__body">
+        <div class="modal__poster" id="modalPoster"></div>
+        <div class="modal__info">
+          <h2 id="modalTitle"></h2>
+          <p id="modalMeta"></p>
+          <p id="modalDescription"></p>
+          <div class="modal__actions">
+            <button class="primary-btn" id="modalWatch">WATCH NOW</button>
+            <button class="secondary-btn" id="modalSave">SAVE LATER</button>
+            <button class="secondary-btn" id="modalRate">RATE</button>
+          </div>
+          <div class="rating-panel hidden" id="ratingPanel">
+            <label>Enter rating (1-5)
+              <input type="number" id="ratingInput" min="1" max="5" />
+            </label>
+            <button class="primary-btn" id="ratingSubmit">Submit</button>
+          </div>
+          <p class="rating-feedback hidden" id="ratingFeedback"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
