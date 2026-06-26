@@ -765,12 +765,144 @@ let activeCategory = 'all';
 let currentUser = null;
 let selectedMovie = null;
 
-function saveUsers(users) {
-  localStorage.setItem('movieflixUsers', JSON.stringify(users));
+
+const TRAILER_MAP = {
+  "Extraction 2": "Y27Or9qLtRI",
+  "Mad Max: Fury Road": "hEJnMQG9ea8",
+  "The Dark Knight": "EXeTwQWrcwY",
+  "John Wick": "C0BMx-qxsP4",
+  "The Raid: Redemption": "m6Q7KnWRpQA",
+  "Mission: Impossible - Fallout": "wb49-oV0F78",
+  "Gladiator": "P5ieIbInFpg",
+  "The Matrix": "vKQi3bBA1y8",
+  "Casino Royale": "3fcRGRjV8l8",
+  "Avengers: Endgame": "TcMBFSGVi1c",
+  "The Grand Budapest Hotel": "1Fg5iWmQjwk",
+  "Guardians of the Galaxy": "d96cjJhvlMA",
+  "Knives Out": "qGqiHJTsRkQ",
+  "Superbad": "4eaZ_adqwHY",
+  "The Nice Guys": "GQR5zsLHbYg",
+  "Jumanji: Welcome to the Jungle": "2Qz5gEsxKQA",
+  "The Hangover": "tcdUjAy6250",
+  "Scott Pilgrim vs. the World": "7wd5KEaO3kY",
+  "Booksmart": "UedTcufyHRQ",
+  "Mean Girls": "oDU84nmSDZY",
+  "Se7en": "znmZoVgFjVY",
+  "Heat": "2GfZl4kuVNI",
+  "Zodiac": "yNncHPl1nSI",
+  "The Godfather": "UaVTIH8mujA",
+  "The Departed": "iojhqm0JYi4",
+  "Pulp Fiction": "s7EdQ4FqbhY",
+  "Goodfellas": "2ilzidi_J8Q",
+  "Sicario": "7XLQ1c_m3HA",
+  "Fargo": "h2tY8JH9tY4",
+  "The Irishman": "WHXxVmeGQUc",
+  "La La Land": "0pdqf4P9MB8",
+  "Titanic": "CHekzSiZycY",
+  "The Notebook": "yDJIcYE32NU",
+  "Pride & Prejudice": "1dYv5u6v55Y",
+  "Eternal Sunshine of the Spotless Mind": "07-3nRfG4rE",
+  "Before Sunrise": "25v7N34_y-Y",
+  "Call Me by Your Name": "Z9AYPxH5NTM",
+  "A Star Is Born": "nTxKFyX3A30",
+  "Silver Linings Playbook": "Lj5_FhLaGQQ",
+  "Her": "ne6p6MfLBUM",
+  "Gone Girl": "2-_-1nJf8Vg",
+  "Inception": "YoHD9XEInc0",
+  "Black Swan": "5jaI1XOB-F8",
+  "Shutter Island": "5iaYLCip5Qk",
+  "Prisoners": "bpXfcT7nyME",
+  "The Silence of the Lambs": "W6Mm8Sbe__o",
+  "No Country for Old Men": "38A__WT3-o0",
+  "The Girl with the Dragon Tattoo": "WVLvMg62RPA",
+  "Nightcrawler": "uPfKdM074Es",
+  "Oldboy": "2HkjrJ6IK5E",
+  "Get Out": "DxEEyKB1S3E",
+  "A Quiet Place": "WR7cc5t7tv8",
+  "Hereditary": "V6wWKNij_1M",
+  "The Conjuring": "k10ETZ41q5o",
+  "It": "FnCdOQsX5kc",
+  "Midsommar": "1VnghhyW7JE",
+  "The Shining": "5Cb3ik6zP2I",
+  "Alien": "jQ5lWy9wJA4",
+  "The Exorcist": "YDGw1MTEe9k",
+  "Halloween": "T5ke9ipElPk",
+  "Moonlight": "9NJj12tJzIQ",
+  "Hacksaw Ridge": "s2-1U1Np0Ew",
+  "Arrival": "tFMo3UJ4B4g",
+  "Oppenheimer": "uYPbbksJxIg",
+  "Manchester by the Sea": "gsVoT1OM8zQ",
+  "Bridge of Spies": "mBBuzHrZBro",
+  "Interstellar": "zSWdZAToEsQ",
+  "Gravity": "OiTiKOy59oA",
+  "Chernobyl": "s9APLXM9Ei8",
+  "Breaking Bad": "HhesaQXLuRY",
+  "Dark": "rrwycJ08PSA",
+  "Peaky Blinders": "oVzVdvGIC7U",
+  "Better Call Saul": "HN4oydykJFc",
+  "Stranger Things": "b9EkMc79ZSU",
+  "Succession": "OzYxJVAFOOM",
+  "Scam 1992": "XXsn2LgMvAU",
+  "The Walking Dead": "sfAc2U20uyg",
+  "1899": "p7OUQ9U2qIw",
+  "Jana Nayagan": "fJaAYcERf3Y",
+  "Dhurandhar": "yeq1yUi9q3Y"
+};
+
+function getTrailerUrl(movie) {
+  if (!movie) return '';
+  const id = TRAILER_MAP[movie.title];
+  if (id) {
+    return `https://www.youtube.com/watch?v=${id}`;
+  }
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(movie.title + ' ' + (movie.year || '') + ' official trailer')}`;
 }
 
-function getUsers() {
-  return JSON.parse(localStorage.getItem('movieflixUsers') || '[]');
+const API_BASE = (window.location.protocol === 'file:' || (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port !== '3000')
+  ? 'http://localhost:3000'
+  : '';
+
+async function fetchSavedMovies(userId) {
+  try {
+    const res = await fetch(`${API_BASE}/api/users/${userId}/saved-movies`);
+    const data = await res.json();
+    if (data.success && data.savedMovies) {
+      return data.savedMovies.map(title => {
+        return movies.find(m => m.title === title);
+      }).filter(Boolean);
+    }
+  } catch (err) {
+    console.error('Error fetching saved movies:', err);
+  }
+  return [];
+}
+
+async function saveMovieToDB(movieTitle) {
+  try {
+    const res = await fetch(`${API_BASE}/api/users/${currentUser.id}/saved-movies`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ movie_title: movieTitle })
+    });
+    const data = await res.json();
+    return res.ok && data.success;
+  } catch (err) {
+    console.error('Error saving movie:', err);
+    return false;
+  }
+}
+
+async function deleteMovieFromDB(movieTitle) {
+  try {
+    const res = await fetch(`${API_BASE}/api/users/${currentUser.id}/saved-movies/${encodeURIComponent(movieTitle)}`, {
+      method: 'DELETE'
+    });
+    const data = await res.json();
+    return res.ok && data.success;
+  } catch (err) {
+    console.error('Error deleting movie:', err);
+    return false;
+  }
 }
 
 function setLoggedInUser(user) {
@@ -945,11 +1077,16 @@ function renderProfile() {
         </div>
       `;
       card.addEventListener('click', () => openModal(movie));
-      card.querySelector('.remove-saved-btn').addEventListener('click', (e) => {
+      card.querySelector('.remove-saved-btn').addEventListener('click', async (e) => {
         e.stopPropagation();
-        currentUser.savedMovies = currentUser.savedMovies.filter(m => m.title !== movie.title);
-        updateCurrentUser();
-        renderProfile();
+        const success = await deleteMovieFromDB(movie.title);
+        if (success) {
+          currentUser.savedMovies = currentUser.savedMovies.filter(m => m.title !== movie.title);
+          setLoggedInUser(currentUser);
+          renderProfile();
+        } else {
+          alert('Failed to remove movie from database');
+        }
       });
       savedGrid.appendChild(card);
     });
@@ -1010,28 +1147,28 @@ function closeMovieModal() {
   movieModal.classList.add('hidden');
 }
 
-function updateCurrentUser() {
-  const users = getUsers();
-  const index = users.findIndex(u => u.name === currentUser.name);
-  if (index !== -1) {
-    users[index] = currentUser;
-    saveUsers(users);
-  }
-  setLoggedInUser(currentUser);
-}
-
-function handleMovieAction(action) {
+async function handleMovieAction(action) {
   if (!selectedMovie) return;
   if (action === 'watch') {
-    alert(`Enjoy watching ${selectedMovie.title}!`);
+    const url = getTrailerUrl(selectedMovie);
+    if (url) {
+      window.open(url, '_blank');
+    } else {
+      alert(`Enjoy watching ${selectedMovie.title}!`);
+    }
   } else if (action === 'save') {
     if (!currentUser.savedMovies) currentUser.savedMovies = [];
     if (!currentUser.savedMovies.find(m => m.title === selectedMovie.title)) {
-      currentUser.savedMovies.push(selectedMovie);
-      updateCurrentUser();
-      alert('Movie saved');
+      const success = await saveMovieToDB(selectedMovie.title);
+      if (success) {
+        currentUser.savedMovies.push(selectedMovie);
+        setLoggedInUser(currentUser);
+        alert('Movie saved successfully');
+      } else {
+        alert('Failed to save movie to database');
+      }
     } else {
-      alert('Already saved');
+      alert('Movie already saved');
     }
   } else if (action === 'rate') {
     ratingPanel.classList.remove('hidden');
@@ -1053,42 +1190,65 @@ function submitRating() {
   if (currentFeaturedMovie) renderFeatured(currentFeaturedMovie);
 }
 
-loginForm.addEventListener('submit', (event) => {
+loginForm.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const name = loginName.value;
-  const password = loginPassword.value;
-  const users = getUsers();
-  const user = users.find(u => u.name === name && u.password === password);
-  
-  if (!user) {
-    alert('Login failed. Check your name and password.');
-    return;
+  const payload = {
+    name: loginName.value,
+    password: loginPassword.value
+  };
+
+  try {
+    const res = await fetch(`${API_BASE}/api/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if (res.ok && data.success) {
+      const userObj = data.user;
+      userObj.savedMovies = await fetchSavedMovies(userObj.id);
+      setLoggedInUser(userObj);
+      showDashboard();
+    } else {
+      alert(data.error || 'Login failed. Check your name and password.');
+    }
+  } catch (err) {
+    console.error('Login error:', err);
+    alert('An error occurred during login.');
   }
-  setLoggedInUser(user);
-  showDashboard();
 });
 
-registerForm.addEventListener('submit', (event) => {
+registerForm.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const name = registerName.value;
-  const users = getUsers();
-  if (users.find(u => u.name === name)) {
-    alert('Name already exists. Please choose another name.');
-    return;
-  }
-  const newUser = {
-    id: Date.now(),
+  const payload = {
     name: registerName.value,
-    age: registerAge.value,
+    age: parseInt(registerAge.value),
     dob: registerDob.value,
     email: registerEmail.value,
-    password: registerPassword.value,
-    savedMovies: []
+    password: registerPassword.value
   };
-  users.push(newUser);
-  saveUsers(users);
-  setLoggedInUser(newUser);
-  showDashboard();
+
+  try {
+    const res = await fetch(`${API_BASE}/api/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if (res.ok && data.success) {
+      const newUser = data.user;
+      newUser.savedMovies = [];
+      setLoggedInUser(newUser);
+      showDashboard();
+    } else {
+      alert(data.error || 'Registration failed.');
+    }
+  } catch (err) {
+    console.error('Registration error:', err);
+    alert('An error occurred during registration.');
+  }
 });
 
 switchToRegister.addEventListener('click', showRegister);
@@ -1136,24 +1296,41 @@ modalSave.addEventListener('click', () => handleMovieAction('save'));
 modalRate.addEventListener('click', () => handleMovieAction('rate'));
 ratingSubmit.addEventListener('click', submitRating);
 watchFeatured.addEventListener('click', () => {
-  if (currentFeaturedMovie) alert(`Enjoy watching ${currentFeaturedMovie.title}!`);
+  if (currentFeaturedMovie) {
+    const url = getTrailerUrl(currentFeaturedMovie);
+    if (url) {
+      window.open(url, '_blank');
+    } else {
+      alert(`Enjoy watching ${currentFeaturedMovie.title}!`);
+    }
+  }
 });
-saveFeatured.addEventListener('click', () => {
+saveFeatured.addEventListener('click', async () => {
   if (!currentFeaturedMovie) return;
   if (!currentUser.savedMovies) currentUser.savedMovies = [];
   if (!currentUser.savedMovies.find(m => m.title === currentFeaturedMovie.title)) {
-    currentUser.savedMovies.push(currentFeaturedMovie);
-    updateCurrentUser();
-    alert('Movie saved');
+    const success = await saveMovieToDB(currentFeaturedMovie.title);
+    if (success) {
+      currentUser.savedMovies.push(currentFeaturedMovie);
+      setLoggedInUser(currentUser);
+      alert('Movie saved successfully');
+    } else {
+      alert('Failed to save movie to database');
+    }
   } else {
-    alert('Already saved');
+    alert('Movie already saved');
   }
 });
 
 const initialUser = getLoggedInUser();
 if (initialUser) {
   currentUser = initialUser;
-  showDashboard();
+  fetchSavedMovies(currentUser.id).then(savedMovies => {
+    currentUser.savedMovies = savedMovies;
+    showDashboard();
+  }).catch(() => {
+    showDashboard();
+  });
 } else {
   showLogin();
   dashboard.classList.add('hidden');
