@@ -17,20 +17,18 @@ let pool;
 async function initializeDatabase() {
   try {
     // 1. Create connection without DB to ensure DB exists
-    const connection = await mysql.createConnection({
-      host: 'localhost',
-      user: 'root',
-      password: 'gokul@2006'
-    });
-    await connection.query('CREATE DATABASE IF NOT EXISTS movieflix');
-    await connection.end();
+
 
     // 2. Create connection pool with database selected
     pool = mysql.createPool({
-      host: 'localhost',
-      user: 'root',
-      password: 'gokul@2006',
-      database: 'movieflix',
+      host: process.env.DB_HOST,
+      port: process.env.DB_PORT,
+      user: process.env.DB_USER,
+      password: process.env.DB_PASSWORD,
+      database: process.env.DB_NAME,
+      ssl: {
+        rejectUnauthorized: false
+      },
       waitForConnections: true,
       connectionLimit: 10,
       queueLimit: 0
@@ -69,7 +67,7 @@ async function initializeDatabase() {
 // Register
 app.post('/api/register', async (req, res) => {
   const { name, age, dob, email, password } = req.body;
-  
+
   if (!name || !age || !dob || !email || !password) {
     return res.status(400).json({ error: 'All fields are required' });
   }
