@@ -858,18 +858,15 @@ function getTrailerUrl(movie) {
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(movie.title + ' ' + (movie.year || '') + ' official trailer')}`;
 }
 
-const API_BASE = (window.location.protocol === 'file:' || (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port !== '3000')
-  ? 'http://localhost:3000'
-  : '';
+const API_BASE = "https://movieflix-backend-dmkr.onrender.com";
 
 async function fetchSavedMovies(userId) {
   try {
     const res = await fetch(`${API_BASE}/api/users/${userId}/saved-movies`);
     const data = await res.json();
+
     if (data.success && data.savedMovies) {
-      return data.savedMovies.map(title => {
-        return movies.find(m => m.title === title);
-      }).filter(Boolean);
+      return data.savedMovies.map(title => movies.find(m => m.title === title)).filter(Boolean);
     }
   } catch (err) {
     console.error('Error fetching saved movies:', err);
@@ -1051,7 +1048,10 @@ function renderProfile() {
   document.getElementById('profileAge').textContent = currentUser.age || 'N/A';
   document.getElementById('profileDob').textContent = currentUser.dob || 'N/A';
   document.getElementById('profileEmail').textContent = currentUser.email || 'N/A';
-  document.getElementById('profilePassword').textContent = currentUser.password || 'N/A';
+  const profilePassword = document.getElementById('profilePassword');
+  if (profilePassword) {
+    profilePassword.textContent = currentUser.password || 'N/A';
+  }
 
   const savedGrid = document.getElementById('savedMovieGrid');
   const noSavedMsg = document.getElementById('noSavedMoviesMsg');
@@ -1163,6 +1163,9 @@ async function handleMovieAction(action) {
       if (success) {
         currentUser.savedMovies.push(selectedMovie);
         setLoggedInUser(currentUser);
+        if (typeof renderProfile === "function") {
+          renderProfile();
+        }
         alert('Movie saved successfully');
       } else {
         alert('Failed to save movie to database');
