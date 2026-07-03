@@ -296,7 +296,7 @@ const movies = [
     director: 'Joel Coen, Ethan Coen',
     year: 1996,
     rating: 4.4,
-    poster: 'https://static.wikia.nocookie.net/fargo/images/d/d7/Fargo_movieposter.jpg/revision/latest?cb=20140226224031',
+    poster: 'https://www.imdb.com/title/tt0116282/',
     description: 'A bumbling car salesman hires criminals to kidnap his wife for ransom, leading to a series of botched crimes. A pregnant police chief investigates the bizarre case in Minnesota. Frances McDormand won an Oscar for her role in this dark comedy-crime film. The Coen brothers blend humor with suspense in this quirky thriller.',
   },
   {
@@ -1257,13 +1257,7 @@ registerForm.addEventListener('submit', async (event) => {
 switchToRegister.addEventListener('click', showRegister);
 switchToLogin.addEventListener('click', showLogin);
 logoutBtn.addEventListener('click', () => {
-  localStorage.removeItem('movieflixLoggedIn');
-  currentUser = null;
-  if (featuredInterval) clearInterval(featuredInterval);
-  dashboard.classList.add('hidden');
-  authScreen.classList.remove('hidden');
-  showLogin();
-  loginForm.reset();
+  openLogoutModal();
 });
 
 navItems.forEach((item) => {
@@ -1425,3 +1419,124 @@ document.getElementById('finishQuiz').addEventListener('click', () => {
     movieGrid.appendChild(card);
   });
 });
+
+// Custom alert modal functionality to replace standard window.alert
+const customAlertEl = document.getElementById('customAlert');
+const customAlertMessageEl = document.getElementById('customAlertMessage');
+const closeCustomAlertBtn = document.getElementById('closeCustomAlert');
+const customAlertOkBtn = document.getElementById('customAlertOkBtn');
+
+// Store original alert
+const originalAlert = window.alert;
+
+// Override alert globally
+window.alert = function(message) {
+  if (customAlertEl && customAlertMessageEl) {
+    customAlertMessageEl.textContent = message;
+    customAlertEl.classList.remove('hidden');
+  } else {
+    // Fallback if DOM elements aren't initialized yet
+    originalAlert(message);
+  }
+};
+
+function closeCustomAlertModal() {
+  if (customAlertEl) {
+    customAlertEl.classList.add('hidden');
+  }
+}
+
+// Add event listeners for custom alert modal
+if (closeCustomAlertBtn) {
+  closeCustomAlertBtn.addEventListener('click', closeCustomAlertModal);
+}
+if (customAlertOkBtn) {
+  customAlertOkBtn.addEventListener('click', closeCustomAlertModal);
+}
+if (customAlertEl) {
+  customAlertEl.addEventListener('click', (event) => {
+    if (event.target === customAlertEl) {
+      closeCustomAlertModal();
+    }
+  });
+}
+
+// Logout modal DOM elements
+const logoutModalEl = document.getElementById('logoutModal');
+const holdToLogoutBtn = document.getElementById('holdToLogoutBtn');
+const cancelLogoutBtn = document.getElementById('cancelLogoutBtn');
+
+let holdTimer = null;
+
+function openLogoutModal() {
+  if (logoutModalEl) {
+    logoutModalEl.classList.remove('hidden');
+  }
+}
+
+function closeLogoutModal() {
+  if (logoutModalEl) {
+    logoutModalEl.classList.add('hidden');
+  }
+  resetHold();
+}
+
+function doLogout() {
+  closeLogoutModal();
+  
+  // Original logout logic
+  localStorage.removeItem('movieflixLoggedIn');
+  currentUser = null;
+  if (featuredInterval) clearInterval(featuredInterval);
+  dashboard.classList.add('hidden');
+  authScreen.classList.remove('hidden');
+  showLogin();
+  loginForm.reset();
+}
+
+function startHold(e) {
+  e.preventDefault();
+  if (!holdToLogoutBtn) return;
+  
+  holdToLogoutBtn.classList.add('holding');
+  
+  // Set 3-second timer to trigger logout
+  holdTimer = setTimeout(() => {
+    doLogout();
+  }, 3000);
+}
+
+function resetHold() {
+  if (holdToLogoutBtn) {
+    holdToLogoutBtn.classList.remove('holding');
+  }
+  if (holdTimer) {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+  }
+}
+
+// Bind events to show/hide logout modal
+if (cancelLogoutBtn) {
+  cancelLogoutBtn.addEventListener('click', closeLogoutModal);
+}
+if (logoutModalEl) {
+  logoutModalEl.addEventListener('click', (event) => {
+    if (event.target === logoutModalEl) {
+      closeLogoutModal();
+    }
+  });
+}
+
+// Press and Hold events for holdToLogoutBtn (mouse & touch support)
+if (holdToLogoutBtn) {
+  // Mouse events
+  holdToLogoutBtn.addEventListener('mousedown', startHold);
+  holdToLogoutBtn.addEventListener('mouseup', resetHold);
+  holdToLogoutBtn.addEventListener('mouseleave', resetHold);
+
+  // Touch events for mobile support
+  holdToLogoutBtn.addEventListener('touchstart', startHold, { passive: false });
+  holdToLogoutBtn.addEventListener('touchend', resetHold);
+  holdToLogoutBtn.addEventListener('touchcancel', resetHold);
+}

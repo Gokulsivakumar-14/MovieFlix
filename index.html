@@ -206,6 +206,51 @@
     </div>
   </div>
 
+  <div class="custom-alert hidden" id="customAlert">
+    <div class="custom-alert__dialog">
+      <div class="custom-alert__header">
+        <h3 id="customAlertTitle">Alert</h3>
+        <button class="custom-alert__close" id="closeCustomAlert">×</button>
+      </div>
+      <div class="custom-alert__body">
+        <p id="customAlertMessage"></p>
+      </div>
+      <div class="custom-alert__footer">
+        <button class="primary-btn" id="customAlertOkBtn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logout Confirmation Modal -->
+  <div class="logout-modal hidden" id="logoutModal">
+    <div class="logout-modal__dialog">
+      <div class="logout-modal__icon-container">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e50914" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+      </div>
+      <h2 class="logout-modal__title">Do you want to log out?</h2>
+      <p class="logout-modal__message">This will log you out of the app, you can log back in anytime</p>
+      
+      <div class="logout-modal__actions">
+        <button id="holdToLogoutBtn" class="hold-btn">
+          <span class="hold-btn__progress"></span>
+          <span class="hold-btn__content">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; display: inline-block; vertical-align: middle;">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span style="vertical-align: middle;">Hold to Log out</span>
+          </span>
+        </button>
+        <button id="cancelLogoutBtn" class="cancel-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <script src="script.js?v=1.0.1"></script>
 </body>
 
