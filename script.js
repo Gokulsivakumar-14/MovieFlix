@@ -11,6 +11,23 @@ const registerAge = document.getElementById('registerAge');
 const registerDob = document.getElementById('registerDob');
 const registerEmail = document.getElementById('registerEmail');
 const registerPassword = document.getElementById('registerPassword');
+const otpCard = document.getElementById('otpCard');
+const sendOtpBtn = document.getElementById('sendOtpBtn');
+const sendOtpBtnText = document.getElementById('sendOtpBtnText');
+const otpSpinner = document.getElementById('otpSpinner');
+const otpInputSection = document.getElementById('otpInputSection');
+const otpInputs = document.querySelectorAll('.otp-digit');
+const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+const otpErrorMsg = document.getElementById('otpErrorMsg');
+const backToRegister = document.getElementById('backToRegister');
+const otpMessage = document.getElementById('otpMessage');
+const otpSendSection = document.getElementById('otpSendSection');
+const otpCodeModal = document.getElementById('otpCodeModal');
+const closeOtpCodeModal = document.getElementById('closeOtpCodeModal');
+const otpCodeModalOkBtn = document.getElementById('otpCodeModalOkBtn');
+
+let storedRegisterPayload = null; // Store registration payload during verification
+
 const logoutBtn = document.getElementById('logoutBtn');
 const userWelcome = document.getElementById('userWelcome');
 const topTrendingPoster = document.getElementById('featuredPoster');
@@ -922,11 +939,15 @@ function showDashboard() {
 function showLogin() {
   document.getElementById('loginCard').classList.remove('hidden');
   document.getElementById('registerCard').classList.add('hidden');
+  otpCard.classList.add('hidden');
+  authScreen.classList.remove('auth-screen--register');
 }
 
 function showRegister() {
   document.getElementById('loginCard').classList.add('hidden');
   document.getElementById('registerCard').classList.remove('hidden');
+  otpCard.classList.add('hidden');
+  authScreen.classList.add('auth-screen--register');
 }
 
 let currentFeaturedMovie = null;
@@ -1222,9 +1243,23 @@ loginForm.addEventListener('submit', async (event) => {
   }
 });
 
-registerForm.addEventListener('submit', async (event) => {
+function resetOtpScreen() {
+  otpInputs.forEach(input => input.value = '');
+  sendOtpBtn.disabled = false;
+  sendOtpBtnText.textContent = 'SEND OTP CODE';
+  otpSpinner.classList.add('hidden');
+  otpInputSection.classList.add('hidden');
+  otpSendSection.classList.remove('hidden');
+  otpMessage.classList.remove('hidden');
+  otpErrorMsg.classList.add('hidden');
+  otpErrorMsg.textContent = '';
+  otpMessage.textContent = 'Press the button below to receive your verification code.';
+}
+
+registerForm.addEventListener('submit', (event) => {
   event.preventDefault();
-  const payload = {
+  
+  storedRegisterPayload = {
     name: registerName.value,
     age: parseInt(registerAge.value),
     dob: registerDob.value,
@@ -1232,27 +1267,141 @@ registerForm.addEventListener('submit', async (event) => {
     password: registerPassword.value
   };
 
-  try {
-    const res = await fetch(`${API_BASE}/api/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
+  document.getElementById('registerCard').classList.add('hidden');
+  otpCard.classList.remove('hidden');
+  authScreen.classList.remove('auth-screen--register');
+  resetOtpScreen();
+});
 
-    const data = await res.json();
-    if (res.ok && data.success) {
-      const newUser = data.user;
-      newUser.savedMovies = [];
-      setLoggedInUser(newUser);
-      showDashboard();
-    } else {
-      alert(data.error || 'Registration failed.');
+sendOtpBtn.addEventListener('click', () => {
+  sendOtpBtn.disabled = true;
+  otpSpinner.classList.remove('hidden');
+  sendOtpBtnText.textContent = 'Sending...';
+
+  setTimeout(() => {
+    otpSpinner.classList.add('hidden');
+    sendOtpBtnText.textContent = 'OTP Sent';
+    
+    // Show the custom styled OTP Code Modal
+    otpCodeModal.classList.remove('hidden');
+    
+    otpMessage.classList.add('hidden');
+    otpSendSection.classList.add('hidden');
+    
+    otpInputSection.classList.remove('hidden');
+    if (otpInputs.length > 0) {
+      otpInputs[0].focus();
     }
-  } catch (err) {
-    console.error('Registration error:', err);
-    alert('An error occurred during registration.');
+  }, 4000);
+});
+
+otpInputs.forEach((input, index) => {
+  input.addEventListener('input', (e) => {
+    const val = e.target.value;
+    e.target.value = val.replace(/[^0-9]/g, '');
+    if (e.target.value.length === 1) {
+      if (index < otpInputs.length - 1) {
+        otpInputs[index + 1].focus();
+      }
+    }
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Backspace') {
+      if (input.value === '') {
+        if (index > 0) {
+          otpInputs[index - 1].focus();
+          otpInputs[index - 1].value = '';
+        }
+      } else {
+        input.value = '';
+      }
+      e.preventDefault();
+    } else if (e.key === 'ArrowLeft') {
+      if (index > 0) {
+        otpInputs[index - 1].focus();
+      }
+    } else if (e.key === 'ArrowRight') {
+      if (index < otpInputs.length - 1) {
+        otpInputs[index + 1].focus();
+      }
+    }
+  });
+
+  input.addEventListener('paste', (e) => {
+    e.preventDefault();
+    const pasteData = (e.clipboardData || window.clipboardData).getData('text').trim();
+    if (/^\d{5}$/.test(pasteData)) {
+      otpInputs.forEach((otpInput, i) => {
+        otpInput.value = pasteData[i];
+      });
+      otpInputs[4].focus();
+    }
+  });
+});
+
+verifyOtpBtn.addEventListener('click', async () => {
+  const enteredOtp = Array.from(otpInputs).map(input => input.value).join('');
+  
+  if (enteredOtp === '24726') {
+    otpErrorMsg.style.color = '#2ecc71';
+    otpErrorMsg.textContent = 'Verification Successful! Completing registration...';
+    otpErrorMsg.classList.remove('hidden');
+
+    try {
+      const res = await fetch(`${API_BASE}/api/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(storedRegisterPayload)
+      });
+
+      const data = await res.json();
+      if (res.ok && data.success) {
+        const newUser = data.user;
+        newUser.savedMovies = [];
+        setLoggedInUser(newUser);
+        showDashboard();
+      } else {
+        otpErrorMsg.style.color = '#e50914';
+        otpErrorMsg.textContent = data.error || 'Registration failed.';
+        otpErrorMsg.classList.remove('hidden');
+      }
+    } catch (err) {
+      console.error('Registration error:', err);
+      otpErrorMsg.style.color = '#e50914';
+      otpErrorMsg.textContent = 'An error occurred during registration.';
+      otpErrorMsg.classList.remove('hidden');
+    }
+  } else {
+    otpErrorMsg.style.color = '#e50914';
+    otpErrorMsg.textContent = 'Invalid OTP. Please try again.';
+    otpErrorMsg.classList.remove('hidden');
   }
 });
+
+backToRegister.addEventListener('click', () => {
+  otpCard.classList.add('hidden');
+  document.getElementById('registerCard').classList.remove('hidden');
+  authScreen.classList.add('auth-screen--register');
+});
+
+// Event listeners to close the styled OTP Code Modal
+function closeOtpCodeModalFunction() {
+  otpCodeModal.classList.add('hidden');
+}
+if (closeOtpCodeModal) {
+  closeOtpCodeModal.addEventListener('click', closeOtpCodeModalFunction);
+}
+if (otpCodeModalOkBtn) {
+  otpCodeModalOkBtn.addEventListener('click', closeOtpCodeModalFunction);
+}
+if (otpCodeModal) {
+  otpCodeModal.addEventListener('click', (event) => {
+    if (event.target === otpCodeModal) {
+      closeOtpCodeModalFunction();
+    }
+  });
+}
 
 switchToRegister.addEventListener('click', showRegister);
 switchToLogin.addEventListener('click', showLogin);

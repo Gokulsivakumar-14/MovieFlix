@@ -47,7 +47,7 @@
 
         <div class="auth-card auth-card--register hidden" id="registerCard">
           <h1>Create your account</h1>
-          <p>Register to enjoy movie recommendations</p>
+          <p>Register to enjoy movies</p>
           <form id="registerForm">
             <label>Name<input type="text" id="registerName" required /></label>
             <label>Age<input type="number" id="registerAge" min="12" required /></label>
@@ -58,9 +58,47 @@
           </form>
           <p class="switch-text">Already a member? <span id="switchToLogin">Login</span></p>
         </div>
+
+        <div class="auth-card auth-card--otp hidden" id="otpCard">
+          <h1>Verify Your Account</h1>
+          <p id="otpMessage">Press the button below to receive your verification code.</p>
+
+          <div class="otp-send-section" id="otpSendSection">
+            <button type="button" class="primary-btn" id="sendOtpBtn"
+              style="display: flex; align-items: center; justify-content: center; width: 100%;">
+              <span class="spinner hidden" id="otpSpinner" style="margin-right: 8px;"></span>
+              <span id="sendOtpBtnText">SEND OTP CODE</span>
+            </button>
+          </div>
+
+          <div class="otp-input-section hidden" id="otpInputSection" style="margin-top: 24px;">
+            <div class="otp-inputs" style="display: flex; gap: 12px; justify-content: center; margin-bottom: 24px;">
+              <input type="text" maxlength="1" class="otp-digit" data-index="0" inputmode="numeric" pattern="[0-9]*"
+                autocomplete="off" />
+              <input type="text" maxlength="1" class="otp-digit" data-index="1" inputmode="numeric" pattern="[0-9]*"
+                autocomplete="off" />
+              <input type="text" maxlength="1" class="otp-digit" data-index="2" inputmode="numeric" pattern="[0-9]*"
+                autocomplete="off" />
+              <input type="text" maxlength="1" class="otp-digit" data-index="3" inputmode="numeric" pattern="[0-9]*"
+                autocomplete="off" />
+              <input type="text" maxlength="1" class="otp-digit" data-index="4" inputmode="numeric" pattern="[0-9]*"
+                autocomplete="off" />
+            </div>
+
+            <button type="button" class="primary-btn" id="verifyOtpBtn" style="width: 100%;">VERIFY CODE</button>
+          </div>
+
+          <p class="error-text hidden" id="otpErrorMsg"
+            style="color: #e50914; margin-top: 16px; text-align: center; font-weight: 500;"></p>
+
+          <p class="switch-text" style="margin-top: 24px; text-align: center;"><span id="backToRegister"
+              style="color: rgba(255, 255, 255, 0.7); cursor: pointer; text-decoration: underline;">&larr; Back to
+              Register</span></p>
+        </div>
+
         <div class="auth-footer">
           <p><span class="footer-text">GOKUL S</span> <span class="footer-sep">||</span> <span class="footer-text">CSE
-              B</span> <span class="footer-sep">||</span> <span class="footer-text">2117240020107</span></p>
+            </span> <span class="footer-sep">||</span> <span class="footer-text">2117240020107</span></p>
         </div>
       </section>
 
@@ -174,7 +212,7 @@
         </section>
         <footer class="dashboard-footer">
           <p><span class="footer-text">GOKUL S</span> <span class="footer-sep">||</span> <span class="footer-text">CSE
-              B</span> <span class="footer-sep">||</span> <span class="footer-text">2117240020107</span></p>
+            </span> <span class="footer-sep">||</span> <span class="footer-text">2117240020107</span></p>
         </footer>
       </section>
     </main>
@@ -221,11 +259,46 @@
     </div>
   </div>
 
+  <!-- Styled OTP Code Modal -->
+  <div class="custom-alert hidden" id="otpCodeModal">
+    <div class="custom-alert__dialog" style="width: min(500px, 100%);">
+      <div class="custom-alert__header" style="background: #e50914; padding: 16px 24px;">
+        <h3
+          style="color: #fff; font-size: 20px; font-weight: 700; margin: 0; text-transform: none; letter-spacing: 0.5px;">
+          Your OTP Code</h3>
+        <button class="custom-alert__close" id="closeOtpCodeModal" style="color: #fff;">&times;</button>
+      </div>
+      <div class="custom-alert__body" style="padding: 28px 24px; color: #fff;">
+        <p style="margin: 0 0 12px; font-size: 15px; font-weight: 500;">Hello,</p>
+        <p style="margin: 0 0 20px; font-size: 15px; color: rgba(255, 255, 255, 0.85);">Your One-Time Password (OTP) for
+          account verification is:</p>
+
+        <div
+          style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 20px;">
+          <span style="font-size: 38px; font-weight: 800; color: #e50914; letter-spacing: 4px;">24726</span>
+        </div>
+
+        <p style="margin: 0 0 24px; font-size: 14px; color: rgba(255, 255, 255, 0.7); line-height: 1.5;">This OTP is
+          valid for <strong style="color: #fff;">2 minutes</strong>. Please do not share this code with anyone.</p>
+
+        <p style="margin: 0; font-size: 15px; color: rgba(255, 255, 255, 0.85);">Thank you for using our service!</p>
+      </div>
+      <div class="custom-alert__footer"
+        style="padding: 16px 24px; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255, 255, 255, 0.06); flex-wrap: wrap; gap: 12px;">
+        <span style="color: rgba(255, 255, 255, 0.4); font-size: 11px; font-weight: 400; text-align: left;">&copy; 2026
+          MOVIEFLIX CORPORATION . All rights reserved.</span>
+        <button class="primary-btn" id="otpCodeModalOkBtn"
+          style="padding: 8px 24px; font-size: 14px; min-width: 80px; border-radius: 999px;">OK</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Logout Confirmation Modal -->
   <div class="logout-modal hidden" id="logoutModal">
     <div class="logout-modal__dialog">
       <div class="logout-modal__icon-container">
-        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e50914" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e50914"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
           <polyline points="16 17 21 12 16 7"></polyline>
           <line x1="21" y1="12" x2="9" y2="12"></line>
@@ -233,12 +306,14 @@
       </div>
       <h2 class="logout-modal__title">Do you want to log out?</h2>
       <p class="logout-modal__message">This will log you out of the app, you can log back in anytime</p>
-      
+
       <div class="logout-modal__actions">
         <button id="holdToLogoutBtn" class="hold-btn">
           <span class="hold-btn__progress"></span>
           <span class="hold-btn__content">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; display: inline-block; vertical-align: middle;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+              style="margin-right: 8px; display: inline-block; vertical-align: middle;">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
               <polyline points="16 17 21 12 16 7"></polyline>
               <line x1="21" y1="12" x2="9" y2="12"></line>

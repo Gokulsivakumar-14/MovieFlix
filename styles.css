@@ -279,6 +279,56 @@ button {
   display: none !important;
 }
 
+/* OTP Verification Styles */
+.auth-card--otp h1 {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.auth-card--otp #otpMessage {
+  text-align: center;
+  margin-bottom: 24px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.otp-inputs .otp-digit {
+  width: 50px;
+  height: 58px;
+  font-size: 24px;
+  font-weight: 600;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.otp-inputs .otp-digit:focus {
+  border-color: #e50914;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 10px rgba(229, 9, 20, 0.3);
+  transform: scale(1.05);
+}
+
+/* Spinner for Loading State */
+.spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 1s ease-in-out infinite;
+  -webkit-animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
+}
+
 .dashboard__header {
   display: flex;
   align-items: center;
@@ -1006,4 +1056,28 @@ button {
 
 .cancel-btn:active {
   transform: scale(0.98);
+}
+
+/* Avoid footer overlapping on the registration screen */
+.auth-screen.auth-screen--register {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  overflow-y: auto;
+  padding-top: 40px;
+  padding-bottom: 0;
+}
+
+.auth-screen.auth-screen--register .auth-card--register {
+  margin: 40px auto 24px;
+  flex-shrink: 0;
+}
+
+.auth-screen.auth-screen--register .auth-footer {
+  position: static;
+  margin-top: auto;
+  background-color: #000000;
+  padding: 16px 20px;
+  flex-shrink: 0;
 }
